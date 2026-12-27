@@ -21,12 +21,20 @@ fieldset label{margin-top:4px}
 button{background:var(--accent);color:var(--on);font-weight:700;margin-top:14px}
 .box{background:var(--card);border-left:5px solid var(--accent);padding:10px 14px;margin-top:12px}
 .warn{background:var(--warn)}ul{margin:0;padding-left:20px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.tiles div{background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center;font-size:.75rem;padding:6px 0}
+.tiles span{display:block;font-size:2.2rem}
+.tiles div:first-child{grid-column:span 2}
+.water button{width:auto;margin:4px 2px 0;font-size:1.3rem;background:var(--card);opacity:.35}
+.water button[aria-pressed=true]{opacity:1}
 </style>
 </head>
 <body>
 <main>
 <h1>MyPlate</h1>
 <p>Nutrition screening and a sample day of eating for adults. Your answers stay on this page and are not saved.</p>
+<div class="tiles"><div><span aria-hidden="true">🥗</span>Salads</div><div><span aria-hidden="true">🍎</span>Fruit</div><div><span aria-hidden="true">🥦</span>Vegetables</div><div><span aria-hidden="true">🍳</span>Protein</div><div><span aria-hidden="true">🌾</span>Whole grains</div><div><span aria-hidden="true">🥛</span>Dairy</div><div><span aria-hidden="true">🥜</span>Nuts</div></div>
+<div class="box water"><h2>Water tracker</h2><button type="button" aria-label="Glass of water" aria-pressed="false">💧</button><button type="button" aria-label="Glass of water" aria-pressed="false">💧</button><button type="button" aria-label="Glass of water" aria-pressed="false">💧</button><button type="button" aria-label="Glass of water" aria-pressed="false">💧</button><button type="button" aria-label="Glass of water" aria-pressed="false">💧</button><button type="button" aria-label="Glass of water" aria-pressed="false">💧</button><button type="button" aria-label="Glass of water" aria-pressed="false">💧</button><button type="button" aria-label="Glass of water" aria-pressed="false">💧</button></div>
 <form id="f">
 <label>Age<input id="age" type="number" min="5" max="100" required></label>
 <label>Sex (used in the energy formula)<select id="sex"><option value="m">Male</option><option value="f">Female</option></select></label>
@@ -63,7 +71,7 @@ function show(){
 const{kcal,ban,cui,head,report}=last;
 let html=head;
 for(const[name,groups]of meals){
-html+='<div class="box"><h2>'+name+'</h2><ul>'+groups.map(g=>{
+html+='<div class="box"><h2><span style="font-size:2rem" aria-hidden="true">'+{Breakfast:'🍳',Lunch:'🍛',Snack:'🍎',Dinner:'🍲'}[name]+'</span> '+name+'</h2><ul>'+groups.map(g=>{
 const ok=g.filter(x=>x.c.includes(cui)&&![...x.t].some(t=>ban.includes(t)));
 const x=ok[turn%ok.length];
 const veg=/vegetables|fruit/i.test(x.n);
@@ -95,6 +103,7 @@ turn=0;
 last={kcal,cui:$('cui').value,ban:$('diet').value+all('.al:checked').map(x=>x.value).join(''),head,report};
 show();$('out').scrollIntoView();
 });
+all('.water button').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
 </script>
 </body>
 </html>
